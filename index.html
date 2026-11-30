@@ -120,6 +120,17 @@ section.sec{padding-top:clamp(40px,5vw,60px)}
 h2{font:700 clamp(28px,3vw,40px)/1.15 var(--display); letter-spacing:-.025em; margin:0 0 18px; text-wrap:balance}
 h3{font:600 clamp(19px,1.6vw,22px)/1.3 var(--display); letter-spacing:-.015em; margin:34px 0 12px}
 figure{margin:20px 0 0}
+.ps-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(20px,4vw,56px); margin:6px 0 14px}
+.ps-col{min-width:0; display:flex; flex-direction:column; align-items:center; gap:10px}
+.ps-name{margin:0; font:600 17px/1.2 var(--sans); color:var(--ink)}
+.ps-pair{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:clamp(6px,1.5vw,16px); width:100%}
+.ps-tile{min-width:0; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:13px; color:var(--muted)}
+.ps img{border:0; border-radius:0; mix-blend-mode:normal; background:transparent}
+.ps-tile img{width:auto; max-width:100%; height:clamp(120px,17vw,190px); object-fit:contain}
+.ps-arrow{width:clamp(22px,3vw,36px); height:auto; color:var(--accent); flex:none}
+.ps-maps img{width:100%; height:auto; min-width:0}
+.ps-count{margin:0; font:600 16px/1.2 var(--sans); color:var(--accent)}
+@media (max-width:640px){ .ps-grid{grid-template-columns:1fr} }
 figure img{display:block; width:100%; height:auto; border:1px solid var(--hair); border-radius:8px; background:transparent; mix-blend-mode:multiply}
 figcaption, .note{font-size:14.5px; color:var(--muted); margin-top:10px}
 ol.steps{margin:6px 0 0; padding-left:1.5em}
@@ -224,7 +235,8 @@ code sup{font-size:.75em; line-height:0}
 #view3d{position:absolute; inset:0; touch-action:none; cursor:grab; border-radius:18px; outline:none}
 #view3d.dragging{cursor:grabbing}
 #view3d canvas{position:absolute; inset:0; display:block; width:100%!important; height:100%!important}
-.demo .status{position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:13px; color:var(--d-faint); pointer-events:none}
+.demo .tri-cap{position:absolute; font-size:11px; letter-spacing:.02em; color:var(--d-faint); pointer-events:none; white-space:nowrap}
+.status{position:absolute; left:0; right:0; bottom:4px; text-align:center; font-size:13px; color:var(--d-faint); pointer-events:none}
 .demo .status b{color:var(--d-accent); font-weight:600}
 .demo-maps{display:grid; gap:12px; min-width:0}
 .map-card{background:linear-gradient(180deg, rgba(255,248,235,.065) 0%, rgba(255,248,235,.025) 100%); border:1px solid rgba(255,248,235,.12); border-radius:18px; padding:11px 13px 9px; min-width:0;
@@ -358,9 +370,47 @@ footer a:hover{color:var(--ink); text-decoration:none}
 
 <div class="gutter"><div class="container">
 
+<section class="sec" id="problem">
+  <h2>Problem statement</h2>
+  <p class="text">A 3D shape can arrive in any pose. Its characteristic orientation \(R_0\) is the rotation that takes the canonical pose \(\mathbf{P}\) to the observed input \(\mathbf{P}R_0\). Our goal is to estimate \(R_0\) from the input alone. A symmetric shape has several equally valid characteristic orientations: a table that looks the same after a half turn has two. One predicted rotation cannot describe them all, so DORE predicts a density over SO(3) whose modes are the valid characteristic orientations. Canceling a predicted orientation \(\hat{R}\) out of the input, \(\mathbf{P}R_0\hat{R}^{\top}\), brings the shape back to its canonical pose, as the figure below shows.</p>
+  <figure class="ps">
+    <div class="ps-grid">
+      <div class="ps-col">
+        <p class="ps-name">Chair</p>
+        <div class="ps-pair">
+          <div class="ps-tile"><img src="static/images/problem/chair_input.png" width="449" height="424" alt="A chair point cloud in a rotated pose, with its three body axes drawn as arrows"><span>Rotated input</span></div>
+          <svg class="ps-arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12h30M24 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="ps-tile"><img src="static/images/problem/chair_canon.png" width="290" height="422" alt="The same chair in its canonical pose, where the arrows line up with the canonical frame"><span>Canonical pose</span></div>
+        </div>
+        <div class="ps-pair ps-maps">
+          <img src="static/images/problem/chair_map_input.png" width="974" height="499" alt="Target density of the rotated chair on a Mollweide map of SO(3): one mode with a ring at the ground truth">
+          <svg class="ps-arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12h30M24 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <img src="static/images/problem/chair_map_canon.png" width="974" height="499" alt="Target density of the chair in its canonical pose: one mode at the identity, with a ring at the ground truth">
+        </div>
+        <p class="ps-count">1 orientation</p>
+      </div>
+      <div class="ps-col">
+        <p class="ps-name">Table (C<sub>2</sub>)</p>
+        <div class="ps-pair">
+          <div class="ps-tile"><img src="static/images/problem/table_input.png" width="361" height="422" alt="A table point cloud in a rotated pose, with its three body axes drawn as arrows"><span>Rotated input</span></div>
+          <svg class="ps-arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12h30M24 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="ps-tile"><img src="static/images/problem/table_canon.png" width="419" height="399" alt="The same table in its canonical pose, where the arrows line up with the canonical frame"><span>Canonical pose</span></div>
+        </div>
+        <div class="ps-pair ps-maps">
+          <img src="static/images/problem/table_map_input.png" width="974" height="499" alt="Target density of the rotated table on a Mollweide map of SO(3): two modes with a ring at the ground truth">
+          <svg class="ps-arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12h30M24 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <img src="static/images/problem/table_map_canon.png" width="974" height="499" alt="Target density of the table in its canonical pose: two modes at the identity, with a ring at the ground truth">
+        </div>
+        <p class="ps-count">2 orientations</p>
+      </div>
+    </div>
+    <figcaption>Top: a rotated input and its canonical pose; the arrows are the shape's own axes. Bottom: the target density of each. The ring marks the ground truth; any other mode is its image under the shape's symmetry group.</figcaption>
+  </figure>
+</section>
+
 <section class="sec" id="method">
   <h2>Method</h2>
-  <p class="text">We map a point cloud to the Wigner-D coefficients of a density over SO(3) with a Vector Neurons backbone and an e3nn spectral head. Both are SO(3)-equivariant by construction, so rotating the input rotates the predicted density, and inference needs no rotation augmentation. The modes of the density are the valid orientations. We collect the mathematics behind each step in <a href="#theory">Theory</a> below.</p>
+  <p class="text">We map a point cloud to the Wigner-D coefficients of a density over SO(3) with a Vector Neurons backbone and an e3nn spectral head. Both are SO(3)-equivariant by construction, so rotating the input rotates the predicted density, and inference needs no rotation augmentation. The modes of the density are the valid characteristic orientations. We collect the mathematics behind each step in <a href="#theory">Theory</a> below.</p>
   <figure>
     <img src="static/images/method_overview.jpg" alt="DORE overview: an SO(3)-equivariant backbone and spectral head predict the Wigner-D coefficients of a density over SO(3); the highest mode gives the orientation." loading="lazy">
   </figure>
@@ -373,7 +423,7 @@ footer a:hover{color:var(--ink); text-decoration:none}
 
 <section class="sec" id="try">
   <h2>Interactive demo</h2>
-  <p class="text">Each example below is a ShapeNet test shape, shown next to its orbit target and DORE's predicted density over SO(3). Drag the point cloud to rotate the input, and every mode of both densities turns with it. When you let go, DORE's highest mode <code>R<sup>*</sup></code> is undone and the shape returns to a canonical pose. Choose a shape on the left, and use <b>band</b> on the target to see the degree at which its modes separate.</p>
+  <p class="text">Each example below is a ShapeNet test shape, shown next to its orbit target and DORE's predicted density over SO(3). Drag the point cloud to rotate the input, and each mode of both densities turns with it. When you let go, DORE's highest mode <code>R<sup>*</sup></code> is undone and the shape returns to a canonical pose. The bars on the shape are its own axes; the small triad in the corner is the canonical frame and stays put. Choose a shape on the left, and use <b>band</b> on the target to see the degree at which its modes separate.</p>
   <div class="demo" id="demo">
     <div class="demo-grid">
       <nav class="pills" id="pills" aria-label="Shapes"></nav>
@@ -404,9 +454,9 @@ footer a:hover{color:var(--ink); text-decoration:none}
 <section class="sec" id="results">
   <h2>Results</h2>
   <h3>Benchmark on ShapeNet</h3>
-  <p class="text">With one forward pass, DORE is ahead of the prior state of the art in every category on both metrics: 82.8 mean accuracy against 73.7, without test-time augmentation for either method.</p>
+  <p class="text">With one forward pass, DORE is ahead of the prior state of the art in all categories on both metrics: 82.8 mean accuracy against 73.7, without test-time augmentation for either method.</p>
   <div class="metric-eq">\[ \mathrm{Acc}_{\mathrm{sym}}@\epsilon=\frac{1}{K}\sum_{k=1}^{K}\mathbf{1}\!\left[\,d_{\mathrm{CD}}\big(\mathbf{P}R_k\hat{R}_k^{\top},\,\mathbf{P}\big)\lt\epsilon_{\theta}(\mathbf{P})\,\right] \]</div>
-  <p class="text">A prediction counts as correct when the Chamfer distance between DORE's canonicalized shape and the ground-truth pose is below \(\epsilon_{\theta}(\mathbf{P})\), a Monte Carlo estimate of the Chamfer error of the same shape turned by \(\theta\) about a random axis. Since the shape is compared with itself, every orientation in its symmetry orbit counts as correct. The mean Chamfer distance averages the same distance without a threshold. Each test shape is evaluated at \(K=11\) random rotations, with \(\theta=10^{\circ}\) and 32 random axes for \(\epsilon_{\theta}\).</p>
+  <p class="text">We assess a predicted characteristic orientation \(\hat{R}_k\) by canceling it out from the input \(\mathbf{P}R_k\) and comparing the recovered shape \(\mathbf{P}R_k\hat{R}_k^{\top}\) with the canonical shape \(\mathbf{P}\). A prediction counts as correct when the Chamfer distance between the two is below \(\epsilon_{\theta}(\mathbf{P})\), a Monte Carlo estimate of the Chamfer error of the same shape turned by \(\theta\) about a random axis. Since the shape is compared with itself, all orientations in its symmetry orbit count as correct. The mean Chamfer distance averages the same distance without a threshold. Each test shape is evaluated at \(K=11\) random rotations, with \(\theta=10^{\circ}\) and 32 random axes for \(\epsilon_{\theta}\).</p>
   <div class="tbl-wrap"><table class="t1"><thead><tr><th rowspan="2" class="mth">Method</th><th colspan="6" class="cap">Mean Chamfer distance (&times;10<sup>&minus;3</sup>) &darr;</th><th colspan="6" class="cap grp">Acc<sub>sym</sub>@&epsilon; (%) &uarr;</th></tr><tr><th>Airplane</th><th>Car</th><th>Chair</th><th>Table</th><th>Lamp</th><th>Cellphone</th><th class="grp">Airplane</th><th>Car</th><th>Chair</th><th>Table</th><th>Lamp</th><th>Cellphone</th></tr></thead><tbody><tr><th>CHOIR</th><td>198.1</td><td>103.0</td><td>92.3</td><td>95.5</td><td>238.7</td><td>183.2</td><td class="grp">0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td><td>0.0</td></tr><tr><th>CHOIR<sup>&dagger;</sup></th><td>16.4</td><td>4.6</td><td>5.8</td><td>44.3</td><td>69.5</td><td>140.1</td><td class="grp">54.2</td><td>86.6</td><td>80.8</td><td>13.1</td><td>16.0</td><td>0.5</td></tr><tr><th>Scarvelis et al.</th><td><u>4.6</u></td><td><u>3.4</u></td><td><u>4.3</u></td><td><u>5.5</u></td><td><u>29.5</u></td><td><u>9.1</u></td><td class="grp"><u>81.9</u></td><td><u>90.1</u></td><td><u>85.5</u></td><td><u>80.5</u></td><td><u>36.9</u></td><td><u>67.6</u></td></tr><tr class="ours"><th>DORE (ours)</th><td class="win"><b>1.5</b></td><td class="win"><b>1.2</b></td><td class="win"><b>2.1</b></td><td class="win"><b>5.1</b></td><td class="win"><b>28.2</b></td><td class="win"><b>5.0</b></td><td class="grp win"><b>92.6</b></td><td class="win"><b>98.3</b></td><td class="win"><b>93.8</b></td><td class="win"><b>84.2</b></td><td class="win"><b>45.6</b></td><td class="win"><b>82.4</b></td></tr></tbody></table></div><p class="t1-note">Table 1 of the paper. One forward pass per input; DORE at L<sub>sym</sub> = 2/2/2/4/6/2. CHOIR<sup>&dagger;</sup> uses per-class frame calibration. Bold: best; underline: second best.</p>
   <div class="split tts">
     <div>
@@ -494,15 +544,15 @@ footer a:hover{color:var(--ink); text-decoration:none}
     <li class="thm">
       <h3>Equivariance is one linear rule per block</h3>
       <div class="thm-body">
-      <div class="math math-wide">\[ h(\mathbf{P}R)(S)=h(\mathbf{P})(SR^{-1}) \;\;\text{for all } S \quad\Longleftrightarrow\quad \hat{H}^\ell(\mathbf{P}R)=\hat{H}^\ell(\mathbf{P})\,D^\ell(R) \;\;\text{for all } \ell \]</div><div class="math math-narrow">\[ \begin{gathered} h(\mathbf{P}R)(S)=h(\mathbf{P})(SR^{-1}) \;\;\text{for all } S \\[5pt] \Updownarrow \\[5pt] \hat{H}^\ell(\mathbf{P}R)=\hat{H}^\ell(\mathbf{P})\,D^\ell(R) \;\;\text{for all } \ell \end{gathered} \]</div>
-      <p class="text">Rotating the input moves every mode of the predicted density with it exactly when each block is multiplied on the right by \(D^\ell(R)\). The spectral head meets this rule by construction: the spherical-harmonic lift satisfies \(Y^\ell(Rv)=D^\ell(R)\,Y^\ell(v)\), the linear layers mix only channels while \(D^\ell(R)\) acts only on the irrep index, so the two commute. Inference therefore needs no rotation augmentation (Appendices A.2 and A.3).</p>
+      <div class="math math-wide">\[ h(\mathbf{X}R)(S)=h(\mathbf{X})(SR^{-1}) \;\;\text{for all } S \quad\Longleftrightarrow\quad \hat{H}^\ell(\mathbf{X}R)=\hat{H}^\ell(\mathbf{X})\,D^\ell(R) \;\;\text{for all } \ell \]</div><div class="math math-narrow">\[ \begin{gathered} h(\mathbf{X}R)(S)=h(\mathbf{X})(SR^{-1}) \;\;\text{for all } S \\[5pt] \Updownarrow \\[5pt] \hat{H}^\ell(\mathbf{X}R)=\hat{H}^\ell(\mathbf{X})\,D^\ell(R) \;\;\text{for all } \ell \end{gathered} \]</div>
+      <p class="text">For any input cloud \(\mathbf{X}\), rotating it by \(R\) moves each mode of the predicted density with it exactly when each block is multiplied on the right by \(D^\ell(R)\). The spectral head meets this rule by construction: the spherical-harmonic lift satisfies \(Y^\ell(vR)=Y^\ell(v)\,D^\ell(R)\) for row vectors \(v\), the linear layers mix only channels while \(D^\ell(R)\) acts only on the irrep index, so the two commute. Inference therefore needs no rotation augmentation (Appendices A.2 and A.3).</p>
       </div>
     </li>
     <li class="thm">
       <h3>A symmetry group is a projector</h3>
       <div class="thm-body">
       <div class="math math-wide">\[ F^\ell_G=\frac{1}{|G|}\sum_{g\in G} D^\ell(g), \qquad (F^\ell_G)^2=F^\ell_G=(F^\ell_G)^{\top}, \qquad \operatorname{tr}F^\ell_G=m_\ell(G), \qquad H^{*\ell}=\kappa_\ell\,F^\ell_G \]</div><div class="math math-narrow">\[ \begin{gathered} F^\ell_G=\frac{1}{|G|}\sum_{g\in G} D^\ell(g) \\[5pt] (F^\ell_G)^2=F^\ell_G=(F^\ell_G)^{\top} \\[5pt] \operatorname{tr}F^\ell_G=m_\ell(G) \\[5pt] H^{*\ell}=\kappa_\ell\,F^\ell_G \end{gathered} \]</div>
-      <p class="text">Averaging \(D^\ell\) over a group \(G\le SO(3)\), with a Haar average when \(G\) is continuous, gives the orthogonal projector onto the \(G\)-invariant vectors of \(V^\ell\), and its trace counts them. The training target of a shape with symmetry \(G\) is exactly these projectors, damped by a heat kernel, \(\kappa_\ell=e^{-\ell(\ell+1)\sigma^2}\), so \(\|H^{*\ell}\|_F\le\sqrt{2\ell+1}\,\kappa_\ell\). Densities invariant under \(G\) are densities on the coset space, \(L^2(SO(3))^G\cong L^2(G\backslash SO(3))\): one output space holds the quotient for every \(G\), with no group fixed in advance (Appendices A.1 and B.3).</p>
+      <p class="text">Averaging \(D^\ell\) over a group \(G\le SO(3)\), with a Haar average when \(G\) is continuous, gives the orthogonal projector onto the \(G\)-invariant vectors of \(V^\ell\), and its trace counts them. The training target of a shape with symmetry \(G\) is exactly these projectors, damped by a heat kernel, \(\kappa_\ell=e^{-\ell(\ell+1)\sigma^2}\), so \(\|H^{*\ell}\|_F\le\sqrt{2\ell+1}\,\kappa_\ell\). Densities invariant under \(G\) are densities on the coset space, \(L^2(SO(3))^G\cong L^2(G\backslash SO(3))\): one output space holds the quotient for all \(G\), with no group fixed in advance (Appendices A.1 and B.3).</p>
       </div>
     </li>
     <li class="thm">
@@ -795,6 +845,27 @@ footer a:hover{color:var(--ink); text-decoration:none}
     const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true}); renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2)); host.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28,1,0.1,50); camera.up.set(0,0,1); camera.position.set(3.0,-3.4,1.6); camera.lookAt(0,0,0);
     const group = new THREE.Group(); scene.add(group);
+    // Axes (11-30). Bars on the shape are its own x, y, z axes and turn with it; the small triad in the lower-left
+    // corner is the canonical frame and never moves (its own scene and viewport, same view direction as the camera).
+    const AXC = [0xE2B13C, 0x58B5A4, 0xE0705E];                       // x gold (the axis the maps plot), y teal, z coral (up)
+    function arrow(dir, color, len, rad, onTop){
+      const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color, transparent:true, opacity:0.95, depthTest:!onTop});
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len*0.88, 14), m); shaft.position.y = len*0.44;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(rad*2.6, len*0.12, 16), m); head.position.y = len*0.94;
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(rad*3.2, 18, 14), m); ball.position.y = len*0.94; ball.visible = false;   // shown instead of the head when the arrow points at the viewer
+      g.add(shaft, head, ball); g.userData = {head, ball}; g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), new THREE.Vector3(dir[0],dir[1],dir[2]));
+      if (onTop) g.traverse(o => { o.renderOrder = 5; });
+      return g; }
+    const DIRS = [[1,0,0],[0,1,0],[0,0,1]];
+    const bodyAxes = new THREE.Group(); DIRS.forEach((d,i) => bodyAxes.add(arrow(d, AXC[i], 1.08, i === 1 ? 0.007 : 0.010, true))); group.add(bodyAxes);
+    const viewDir = camera.position.clone().normalize(), axTmp = new THREE.Vector3();
+    function updateAxes(){ bodyAxes.children.forEach((a,i) => { axTmp.set(DIRS[i][0],DIRS[i][1],DIRS[i][2]).applyQuaternion(group.quaternion);
+      const headOn = Math.abs(axTmp.dot(viewDir)) > 0.93; a.userData.head.visible = !headOn; a.userData.ball.visible = headOn; }); }
+    const triScene = new THREE.Scene(), triCam = new THREE.PerspectiveCamera(28,1,0.1,50);
+    triCam.up.set(0,0,1); triCam.position.copy(camera.position).setLength(4.6); triCam.lookAt(0,0,0);
+    DIRS.forEach((d,i) => triScene.add(arrow(d, AXC[i], 0.9, 0.035, false)));
+    const triCap = document.createElement('span'); triCap.className = 'tri-cap'; triCap.textContent = 'canonical frame'; host.appendChild(triCap);
+    let triBox = [10, 10, 84];                                        // left, bottom, size of the triad's corner (CSS px)
     const mat = pointMaterial(sc('--d-points'), sc('--d-bg'), 8.5);
     let cloud = null;
     const maps = [document.getElementById('mapT'), document.getElementById('mapP')]; let spr = null;
@@ -914,8 +985,9 @@ footer a:hover{color:var(--ink); text-decoration:none}
     }
     buildPills();
 
-    function resize3d(){ const w = host.clientWidth, h = host.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); }
-    function applyQuat(){ group.quaternion.copy(quat); Rmat = matFromQuat(quat); updateReadout(); drawAll(); }
+    function resize3d(){ const w = host.clientWidth, h = host.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix();
+      const sz = Math.round(Math.max(64, Math.min(104, Math.min(w,h)*0.2))); triBox = [8, 8, sz]; triCap.style.left = '14px'; triCap.style.bottom = (8 + sz - 2) + 'px'; }
+    function applyQuat(){ group.quaternion.copy(quat); updateAxes(); Rmat = matFromQuat(quat); updateReadout(); drawAll(); }
     function rotateBy(axisCam, ang){ const a = axisCam.clone().applyQuaternion(camera.quaternion).normalize(); quat.premultiply(new THREE.Quaternion().setFromAxisAngle(a, ang)).normalize(); applyQuat(); }
     const angDeg = q => 2*Math.acos(Math.min(1, Math.abs(q.w)))*180/Math.PI;
     function updateReadout(){ const a = angDeg(quat), s = Math.sqrt(Math.max(1e-12,1-quat.w*quat.w)), sg = quat.w<0?-1:1;
@@ -948,7 +1020,12 @@ footer a:hover{color:var(--ink); text-decoration:none}
     function frame(now){
       if (pendingCanon && now >= pendingCanon && !dragging && visible){ pendingCanon = 0; canonicalize(); }
       if (anim){ const t = Math.min(1,(now-anim.t0)/anim.dur); quat.copy(anim.from).slerp(anim.to, ease(t)); applyQuat(); if (t>=1){ anim=null; status.textContent = 'Back in a canonical pose. Drag it again.'; } }
-      if (visible) renderer.render(scene, camera); requestAnimationFrame(frame);
+      if (visible){ const w = host.clientWidth, h = host.clientHeight;
+        renderer.setScissorTest(false); renderer.setViewport(0,0,w,h); renderer.autoClear = true; renderer.render(scene, camera);
+        renderer.autoClear = false; renderer.clearDepth(); renderer.setScissorTest(true); renderer.setScissor(triBox[0],triBox[1],triBox[2],triBox[2]);
+        renderer.setViewport(triBox[0],triBox[1],triBox[2],triBox[2]); renderer.render(triScene, triCam);
+        renderer.setScissorTest(false); renderer.setViewport(0,0,w,h); renderer.autoClear = true; }
+      requestAnimationFrame(frame);
     }
     function relayout(){ resize3d(); sizeMaps(); drawAll(); drawWheel(); }
     new ResizeObserver(relayout).observe(document.querySelector('.demo-grid'));
