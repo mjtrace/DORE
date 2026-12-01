@@ -79,7 +79,9 @@ p{margin:0 0 14px}
 .thm{padding:24px 0 24px; border-top:1px solid var(--hair)}
 .thm-body{min-width:0}
 .thm h3{margin:0; font-size:clamp(17px,1.45vw,20px); line-height:1.3}
-.thm .math{overflow-x:auto; overflow-y:hidden; margin:16px 0 14px; padding:2px 0; font-size:min(15.5px, 3.4vw); color:var(--ink)}
+.thm .math{overflow-x:auto; overflow-y:hidden; margin:16px 0 14px; padding:2px 0; font-size:15.5px; color:var(--ink)}   /* px steps, not vw: see .metric-eq */
+@media (max-width:460px){ .thm .math{font-size:13.5px} }
+@media (max-width:380px){ .thm .math{font-size:12px} }
 .thm .math mjx-container[display="true"]{margin:0 !important}
 .thm .text{margin:0; font-size:15px; color:var(--muted)}
 .thm mjx-container{color:var(--ink)}
@@ -148,7 +150,13 @@ ol.steps b{font-weight:600}
 .chart-wrap svg.s0 .lbl, .chart-wrap svg.s1 .lbl{opacity:0}
 
 /* metrics: the accuracy formula centered, then one paragraph */
-.metric-eq{overflow-x:auto; overflow-y:hidden; margin:16px 0 6px; font-size:min(16px, 3.3vw); color:var(--ink)}
+/* Font size in px steps, not in vw: MathJax measures this font when it typesets, and in a frame that is only a few px
+   wide at that moment a vw size is close to zero, which makes MathJax scale the equation up many times. */
+.metric-eq{overflow-x:auto; overflow-y:hidden; margin:16px 0 6px; font-size:16px; color:var(--ink)}
+@media (max-width:480px){ .metric-eq{font-size:13px} }
+@media (max-width:380px){ .metric-eq{font-size:11.5px} }
+.gx{color:#D09A14; font-weight:700}
+#demo .gx{color:#E2B13C}
 .metric-eq mjx-container[display="true"]{margin:6px 0 !important}
 
 /* Table 1: compiled from the paper's table source, in the paper's orientation. Thin rules on every cell; the DORE
@@ -383,9 +391,9 @@ footer a:hover{color:var(--ink); text-decoration:none}
           <div class="ps-tile"><img src="static/images/problem/chair_canon.png" width="290" height="422" alt="The same chair in its canonical pose, where the arrows line up with the canonical frame"><span>Canonical pose</span></div>
         </div>
         <div class="ps-pair ps-maps">
-          <img src="static/images/problem/chair_map_input.png" width="974" height="499" alt="Target density of the rotated chair on a Mollweide map of SO(3): one mode with a ring at the ground truth">
+          <img src="static/images/problem/chair_map_input.png" width="974" height="499" alt="Target density of the rotated chair on a Mollweide map of SO(3): one mode with a ring at the ground truth and a gold plus sign where the shape's x axis points">
           <svg class="ps-arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12h30M24 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <img src="static/images/problem/chair_map_canon.png" width="974" height="499" alt="Target density of the chair in its canonical pose: one mode at the identity, with a ring at the ground truth">
+          <img src="static/images/problem/chair_map_canon.png" width="974" height="499" alt="Target density of the chair in its canonical pose: one mode at the identity, with a ring at the ground truth and a gold plus sign where the shape's x axis points">
         </div>
         <p class="ps-count">1 orientation</p>
       </div>
@@ -397,14 +405,14 @@ footer a:hover{color:var(--ink); text-decoration:none}
           <div class="ps-tile"><img src="static/images/problem/table_canon.png" width="419" height="399" alt="The same table in its canonical pose, where the arrows line up with the canonical frame"><span>Canonical pose</span></div>
         </div>
         <div class="ps-pair ps-maps">
-          <img src="static/images/problem/table_map_input.png" width="974" height="499" alt="Target density of the rotated table on a Mollweide map of SO(3): two modes with a ring at the ground truth">
+          <img src="static/images/problem/table_map_input.png" width="974" height="499" alt="Target density of the rotated table on a Mollweide map of SO(3): two modes, with a ring at the ground truth and a gold plus sign where the shape's x axis points">
           <svg class="ps-arrow" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12h30M24 4l10 8-10 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <img src="static/images/problem/table_map_canon.png" width="974" height="499" alt="Target density of the table in its canonical pose: two modes at the identity, with a ring at the ground truth">
+          <img src="static/images/problem/table_map_canon.png" width="974" height="499" alt="Target density of the table in its canonical pose: two modes, with a ring at the ground truth and a gold plus sign where the shape's x axis points">
         </div>
         <p class="ps-count">2 orientations</p>
       </div>
     </div>
-    <figcaption>Top: a rotated input and its canonical pose; the arrows are the shape's own axes. Bottom: the target density of each. The ring marks the ground truth; any other mode is its image under the shape's symmetry group.</figcaption>
+    <figcaption>Top: a rotated input and its canonical pose; the arrows are the shape's own axes. Bottom: the target density of each. The <span class="gx">gold +</span> marks the direction of the gold axis. The ring marks the ground truth; any other mode is its image under the shape's symmetry group.</figcaption>
   </figure>
 </section>
 
@@ -440,7 +448,7 @@ footer a:hover{color:var(--ink); text-decoration:none}
           <div class="map-head"><span class="map-title">DORE prediction</span><span class="map-sub" id="metaP"></span></div>
           <canvas class="map" id="mapP" aria-label="Mollweide projection of DORE's predicted density"></canvas>
         </section>
-        <div class="map-key"><canvas id="wheel" aria-label="Tilt color wheel"></canvas><p>Each dot is a rotation: where it sends the body x-axis, colored by the tilt about it. Rings mark the canonical pose (target) and DORE's highest mode <code>R<sup>*</sup></code>.</p></div>
+        <div class="map-key"><canvas id="wheel" aria-label="Tilt color wheel"></canvas><p>Each dot is a rotation: where it sends the body x-axis, colored by the tilt about it. The <span class="gx">gold +</span> marks the direction of the shape's gold axis. Rings mark the canonical pose (target) and DORE's highest mode <code>R<sup>*</sup></code>.</p></div>
       </div>
     </div>
     <div class="demo-bar">
@@ -629,15 +637,19 @@ footer a:hover{color:var(--ink); text-decoration:none}
     c.beginPath(); c.ellipse(cx,cy,2*Math.SQRT2*s,Math.SQRT2*s,0,0,2*Math.PI); c.strokeStyle = rim; c.stroke();
     return {cv, s};
   }
-  function drawDensity(ctx, ox, oy, w, h, s, R, modes, ringAt, ringInk, rscale){
+  function drawDensity(ctx, ox, oy, w, h, s, R, modes, ringAt, ringInk, rscale, Cd, mark){
+    const Cm = Cd || C;
     const cx = ox+w/2, cy = oy+h/2, P=(lo,la)=>{const[x,y]=moll(lo,la);return[cx+x*s,cy-y*s];};
     const rmax = Math.max(2.2, s*(rscale||0.085));
-    for (const m of modes){ const [lo,la,t] = axisTilt(mul(mul(R,m.Q),C)); const [x,y] = P(lo,la);
+    for (const m of modes){ const [lo,la,t] = axisTilt(mul(mul(R,m.Q),Cm)); const [x,y] = P(lo,la);
       ctx.beginPath(); ctx.arc(x,y,rmax*Math.pow(m.p,0.25),0,2*Math.PI); ctx.fillStyle = colorOf(t); ctx.fill(); }
-    if (ringAt){ const [lo,la,t] = axisTilt(mul(ringAt,C)); const [x,y] = P(lo,la); const rr = rmax*1.9;
+    if (ringAt){ const [lo,la,t] = axisTilt(mul(ringAt,Cm)); const [x,y] = P(lo,la); const rr = rmax*1.9;
       ctx.lineWidth=1; ctx.strokeStyle=ringInk; ctx.beginPath(); ctx.arc(x,y,rr+2.2,0,2*Math.PI); ctx.stroke();
       ctx.lineWidth=2.6; ctx.strokeStyle=colorOf(t); ctx.beginPath(); ctx.arc(x,y,rr,0,2*Math.PI); ctx.stroke();
       ctx.lineWidth=1; ctx.strokeStyle=ringInk; ctx.beginPath(); ctx.arc(x,y,rr-2.2,0,2*Math.PI); ctx.stroke(); }
+    if (mark){ const [lo,la] = axisTilt(mark.M); const [x,y] = P(lo,la); const a = rmax*0.95;   // a plus: two thin strokes in the axis color, black edge
+      ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(x-a,y); ctx.lineTo(x+a,y); ctx.moveTo(x,y-a); ctx.lineTo(x,y+a);
+      ctx.lineWidth=3.4; ctx.strokeStyle='#000'; ctx.stroke(); ctx.lineWidth=1.7; ctx.strokeStyle=mark.ink; ctx.stroke(); ctx.lineCap='butt'; }
   }
   function pointMaterial(color, bg, size){
     return new THREE.ShaderMaterial({
@@ -1010,8 +1022,11 @@ footer a:hover{color:var(--ink); text-decoration:none}
 
     function sizeMaps(){ const dpr = Math.min(window.devicePixelRatio||1,2); maps.forEach(cv => { const w = cv.clientWidth, h = Math.round(w*0.53); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.height=h+'px'; cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0); });
       const w = maps[0].clientWidth; if (w) spr = graticule(w, Math.round(w*0.53), sc('--d-grid'), sc('--d-rim')); }
+    // No display rotation here (12-01): a dot marks exactly where its rotation sends the body x axis, so the gold plus, drawn
+    // where the gold arrow of the shape points, lies in the target's ring.
+    const EYE = [[1,0,0],[0,1,0],[0,0,1]];
     function drawAll(){ if (!spr || !tModes.length) return; const w = maps[0].clientWidth, h = Math.round(w*0.53);
-      [[maps[0], tModes, Rmat],[maps[1], cur.pModes, mul(Rmat, cur.top)]].forEach(([cv, modes, ring]) => { const c = cv.getContext('2d'); c.clearRect(0,0,w,h); c.drawImage(spr.cv,0,0,w,h); drawDensity(c,0,0,w,h,spr.s,Rmat,modes,ring,sc('--d-ink')); }); }
+      [[maps[0], tModes, Rmat],[maps[1], cur.pModes, mul(Rmat, cur.top)]].forEach(([cv, modes, ring]) => { const c = cv.getContext('2d'); c.clearRect(0,0,w,h); c.drawImage(spr.cv,0,0,w,h); drawDensity(c,0,0,w,h,spr.s,Rmat,modes,ring,sc('--d-ink'),0,EYE,{M:Rmat,ink:'#E2B13C'}); }); }
     function drawWheel(){ const cv = document.getElementById('wheel'), dpr = Math.min(window.devicePixelRatio||1,2), S = 64; cv.width=S*dpr; cv.height=S*dpr; const c = cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,S,S);
       const cx=S/2, cy=S/2, r1=12, r2=17; for (let k=0;k<360;k++){ const th=(k/360)*2*Math.PI, v=((0.5+th/(2*Math.PI))%1+1)%1; c.beginPath(); c.arc(cx,cy,r2,-th-0.012,-th+0.03,false); c.arc(cx,cy,r1,-th+0.03,-th-0.012,true); c.closePath(); c.fillStyle=`hsl(${v*360},100%,50%)`; c.fill(); }
       c.fillStyle = sc('--d-muted'); c.font = `500 8.5px ${css('--sans')}`; c.textAlign='center'; c.textBaseline='middle'; c.fillText('tilt',cx,cy); }
